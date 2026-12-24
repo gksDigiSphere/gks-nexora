@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NEXORA 12-Stage Autonomous AI Factory</title>
+  <style>
+    body { margin: 0; background: radial-gradient(circle at 20% 10%, #162040 0%, #060a17 60%, #020308 100%); color: #f8fafc; font-family: sans-serif; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .nav a { color: #cbd5e1; text-decoration: none; margin-left: 16px; font-weight: 700; }
+    .nav a:hover { color: #38bdf8; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25); padding: 18px; border-radius: 16px; }
+    .job { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 22px; margin-bottom: 16px; }
+    .bar { background: #020617; height: 8px; border-radius: 999px; margin: 14px 0; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #a855f7); }
+    .btn { padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 700; border: 1px solid #38bdf8; background: rgba(56, 189, 248, 0.16); color: #fff; }
+    .btn-ai { border: none; background: linear-gradient(135deg, #8b5cf6, #38bdf8); color: #020617; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div style="color:#38bdf8;font-size:11px;font-weight:800;letter-spacing:2px;">NEXORA 3D &bull; IN-BUILT MANUFACTURING OS</div>
+        <h1 style="margin:4px 0 0 0;font-size:26px;">12-Stage Autonomous AI Factory</h1>
+      </div>
+      <div class="nav">
+        <a href="/">Storefront</a> <a href='/ai-labs/'>AI Labs</a>
+        <a href="/custom-order">+ New Custom Build</a>
+        <a href="/my-library" style="color:#34d399;">My Library</a>
+      </div>
+    </div>
+
+    {% if created %}
+    <div style="background:rgba(16,185,129,0.18);border:1px solid #10b981;color:#34d399;padding:14px 18px;border-radius:14px;margin-bottom:20px;font-weight:700;">
+      New Custom Build Queued into Factory: {{ created }}
+    </div>
+    {% endif %}
+
+    <div class="kpis">
+      <div class="kpi"><div style="color:#94a3b8;font-size:12px;">TOTAL BUILDS</div><div style="font-size:28px;font-weight:800;">{{ total }}</div></div>
+      <div class="kpi"><div style="color:#94a3b8;font-size:12px;">ACTIVE IN PIPELINE</div><div style="font-size:28px;font-weight:800;color:#38bdf8;">{{ active }}</div></div>
+      <div class="kpi"><div style="color:#94a3b8;font-size:12px;">DELIVERED</div><div style="font-size:28px;font-weight:800;color:#34d399;">{{ delivered }}</div></div>
+    </div>
+
+    {% for j in jobs %}
+    {% set pct = (((j.stage_index + 1) / 12) * 100) | int %}
+    <div class="job">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span style="color:#38bdf8;font-weight:800;">{{ j.build_ref }}</span>
+          <span style="color:#94a3b8;font-size:12px;margin-left:8px;">{{ j.category }} &bull; {{ j.customer_email }}</span>
+          <h3 style="margin:6px 0;font-size:20px;">{{ j.project_title }}</h3>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:13px;font-weight:700;">{{ j.current_stage }} ({{ pct }}%)</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">QA: {{ j.qa_gate }} | SEC: {{ j.security_gate }} | CEO: {{ j.ceo_gate }}</div>
+        </div>
+      </div>
+      <div class="bar"><div class="fill" style="width:{{ pct }}%;"></div></div>
+      <p style="color:#94a3b8;font-size:13px;margin:0 0 14px 0;">Scope: {{ j.client_brief }}</p>
+      {% if j.stage_index == 11 %}
+        <span style="color:#34d399;font-weight:800;">DELIVERED TO LIBRARY ({{ j.deliverable_file }})</span>
+      {% else %}
+        <form method="post" action="/factory/advance/{{ j.build_ref }}" style="display:inline;"><button class="btn" type="submit">Next Stage &rarr;</button></form>
+        <form method="post" action="/factory/run-ai/{{ j.build_ref }}" style="display:inline;"><button class="btn btn-ai" type="submit">Run Autonomous AI &amp; Ship</button></form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:#94a3b8;border:1px dashed rgba(56,189,248,0.3);border-radius:18px;">
+      No active builds yet. Click <b>+ New Custom Build</b> to test live manufacturing!
+    </div>
+    {% endfor %}
+  </div>
+</body>
+</html>

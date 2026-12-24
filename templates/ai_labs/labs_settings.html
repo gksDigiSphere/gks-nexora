@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Connect Ganguli AI Labs</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f8fafc; color: #1e293b; }
+        .card { max-width: 600px; background: #fff; padding: 25px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        input, select, button { width: 100%; padding: 10px; margin-top: 8px; margin-bottom: 16px; box-sizing: border-box; }
+        button { background: #0284c7; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Ganguli AI Labs Connection Settings</h2>
+    <p>Abhi <strong>Local (Built-in)</strong> rakhein. Baad me jab dusra standalone Ganguli AI Labs live ho jaye, toh <strong>External</strong> select karke uska URL link kar dein.</p>
+
+    <form action="/ai-labs/settings" method="POST">
+        <label>Operation Mode:</label>
+        <select name="mode">
+            <option value="local" {% if config.mode == 'local' %}selected{% endif %}>Local (Built-in inside NEXORA)</option>
+            <option value="external" {% if config.mode == 'external' %}selected{% endif %}>External (Connect Separate Ganguli AI Labs URL)</option>
+        </select>
+
+        <label>External Ganguli AI Labs URL (For Future Connect):</label>
+        <input type="url" name="external_url" value="{{ config.external_url }}" placeholder="https://your-external-labs-url.com">
+
+        <label>API Secret Key:</label>
+        <input type="text" name="api_key" value="{{ config.api_key }}" placeholder="Enter API key">
+
+        <button type="submit">Save Connection Settings</button>
+    </form>
+
+    <a href="/ai-labs/">← Back to Ganguli AI Labs Dashboard</a>
+</div>
+
+</body>
+</html>

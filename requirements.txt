@@ -1,0 +1,4 @@
+fastapi
+uvicorn\gjinja2
+python-multipart
+requests

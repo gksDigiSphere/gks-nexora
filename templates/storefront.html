@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA 3D | Ganguli AI Labs Ecosystem</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://cloudflare.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at 20% 10%, #162040 0%, #060a17 55%, #020308 100%); color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+    #bg3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 36px; background: rgba(6, 10, 22, 0.85); backdrop-filter: blur(22px); border-bottom: 1px solid rgba(56, 189, 248, 0.22); position: sticky; top: 0; z-index: 100; }
+    .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+    .brand-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 22px; letter-spacing: 2px; background: linear-gradient(90deg, #ffffff, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand-sub { font-size: 11px; letter-spacing: 2px; color: #94a3b8; text-transform: uppercase; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; margin-left: 14px; font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: 12px; transition: 0.25s; }
+    .nav-links a:hover { color: #fff; background: rgba(56, 189, 248, 0.15); }
+    .container { max-width: 1260px; margin: 0 auto; padding: 32px 24px; }
+    .hero { background: linear-gradient(135deg, rgba(15, 23, 42, 0.82), rgba(30, 27, 75, 0.52)); backdrop-filter: blur(24px); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 26px; padding: 40px; margin-bottom: 32px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65); }
+    .hero-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.38); color: #38bdf8; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; margin-bottom: 14px; }
+    .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(26px, 4vw, 44px); margin: 0 0 12px 0; background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #a855f7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .search-bar { display: flex; gap: 12px; margin-top: 24px; max-width: 640px; }
+    .search-bar input { flex: 1; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.32); background: rgba(5, 9, 20, 0.9); color: #fff; font-size: 14px; }
+    .search-bar button { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #020617; font-weight: 800; border: none; padding: 14px 28px; border-radius: 14px; cursor: pointer; font-family: 'Orbitron', sans-serif; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 26px; perspective: 1200px; }
+    .card { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 22px; overflow: hidden; transition: transform 0.2s ease, border-color 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55); }
+    .card:hover { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 28px 60px rgba(0, 0, 0, 0.7), 0 0 28px rgba(56, 189, 248, 0.18); }
+    .card img { width: 100%; height: 190px; object-fit: cover; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: #0b132b; }
+    .card-body { padding: 22px; }
+    .card-cat { font-size: 11px; letter-spacing: 1.5px; color: #38bdf8; text-transform: uppercase; font-weight: 700; }
+    .card-title { font-size: 18px; font-weight: 700; margin: 8px 0; color: #fff; }
+    .card-price { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 800; color: #34d399; margin: 12px 0 16px 0; }
+    .card-btn { display: block; width: 100%; text-align: center; text-decoration: none; padding: 12px; border-radius: 12px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #fff; font-weight: 700; transition: 0.25s; }
+    .card-btn:hover { background: #38bdf8; color: #020617; }
+    .btn-download { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .btn-download:hover { background: linear-gradient(135deg, #34d399, #10b981); color: #020617; }
+  </style>
+</head>
+<body>
+  <canvas id="bg3d"></canvas>
+
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+        <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" stroke="#38BDF8" stroke-width="3.5" fill="rgba(56,189,248,0.1)"/>
+        <polygon points="32,14 48,23 48,41 32,50 16,41 16,23" stroke="#818CF8" stroke-width="2" fill="rgba(129,140,248,0.18)"/>
+        <path d="M23 40V24L41 40V24" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">NEXORA 3D</div>
+        <div class="brand-sub">Ganguli AI Labs Ecosystem</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/">Storefront</a> <a href='/ai-labs/'>AI Labs</a>
+      <a href="/custom-order">Custom Build &amp; Forms</a>
+      <a href="/my-library">My Library</a>
+      <a href="/seller">Seller Centre</a>
+      <a href="/ceo">CEO Command</a>
+    </div>
+  </nav>
+  <div class="container">
+    <section class="hero">
+      <span class="hero-badge">GANGULI AI LABS &bull; 3D FLAGSHIP STOREFRONT</span>
+      <h1>NEXT-GEN AI, TECH &amp; INDUSTRIAL SYSTEMS</h1>
+      <p style="color:#cbd5e1; max-width:660px; line-height:1.6; margin:0;">
+        Engineered for precision. Download free eBooks &amp; PDFs straight to your library, or search any project to generate &amp; order instantly.
+      </p>
+      <form class="search-bar" id="smartSearchForm" method="get" action="/">
+        <input type="text" id="searchInput" name="q" value="{{ q }}" placeholder="Search eBooks, software, or type any custom project to generate...">
+        <button type="submit">EXPLORE</button>
+      </form>
+    </section>
+
+    <div class="grid" id="productGrid">
+      {% for item in items %}
+      <div class="card">
+        <img src="{{ item.image_url if item.image_url and 'photo-' in item.image_url else '' }}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org width=%22800%22 height=%22450%22><defs><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22><stop offset=%220%25%22 stop-color=%22%230f172a%22/><stop offset=%2250%25%22 stop-color=%22%231e1b4b%22/><stop offset=%22100%25%22 stop-color=%22%23020617%22/></linearGradient></defs><rect width=%22800%22 height=%22450%22 fill=%22url(%23g)%22/><polygon points=%22400,90 510,155 510,285 400,350 290,285 290,155%22 fill=%22none%22 stroke=%22%2338bdf8%22 stroke-width=%224%22/><text x=%22400%22 y=%22230%22 font-family=%22Arial%22 font-size=%2228%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22>NEXORA 3D ASSET</text></svg>';" alt="Product">
+        <div class="card-body">
+          <div class="card-cat">{{ item.category or 'NEXORA EDITION' }}</div>
+          <div class="card-title">{{ item.name or 'Quantum Asset' }}</div>
+          <div class="card-price">FREE</div>
+          {% if 'AUTO-ENGINE' in (item.category or '') or 'FORM' in (item.category or '').upper() or 'WEB' in (item.category or '').upper() or 'APP' in (item.category or '').upper() %}
+          <a href="/custom-order?service={{ item.name }}" class="card-btn">Order Custom Build / Form</a>
+          {% else %}
+          <a href="/acquire/{{ item.id }}" class="card-btn btn-download">Download &amp; Save to Library</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const grid = document.getElementById('productGrid');
+      const input = document.getElementById('searchInput');
+      const qVal = (input && input.value ? input.value : new URLSearchParams(window.location.search).get('q') || '').trim();
+      const svgFallback = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='800' height='450'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%231e1b4b'/><stop offset='100%25' stop-color='%23020617'/></linearGradient></defs><rect width='800' height='450' fill='url(%23g)'/><polygon points='400,90 510,155 510,285 400,350 290,285 290,155' fill='none' stroke='%23c084fc' stroke-width='4'/><text x='400' y='230' font-family='Arial' font-size='26' font-weight='bold' fill='%23ffffff' text-anchor='middle'>AI GENERATED BUILD</text></svg>";
+
+      function makeCard(title, cat, isTemp) {
+        const safeT = title.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const encoded = encodeURIComponent(title);
+        const card = document.createElement('div');
+        card.className = 'card';
+        if (isTemp) card.dataset.tempGen = '1';
+        card.style.borderColor = 'rgba(168, 85, 247, 0.65)';
+        card.innerHTML = '<img src="' + svgFallback + '" alt="AI Project">' +
+          '<div class="card-body">' +
+          '<div class="card-cat" style="color:#c084fc;">' + cat + '</div>' +
+          '<div class="card-title">' + safeT + '</div>' +
+          '<div class="card-price">FREE</div>' +
+          '<a href="/custom-order?service=' + encoded + '" class="card-btn" style="background:linear-gradient(135deg,#8b5cf6,#38bdf8);color:#020617;border:none;">Order Custom Build Now</a>' +
+          '</div>';
+        return card;
+      }
+
+      if (qVal && grid.children.length === 0) {
+        grid.appendChild(makeCard(qVal, 'AUTO-ENGINE &bull; INSTANT CUSTOM BUILD', false));
+      } else if (!qVal && grid.children.length === 0) {
+        grid.appendChild(makeCard('AI Autonomous Web & App Builder', 'AUTO-ENGINE &bull; WEB & APP', false));
+        grid.appendChild(makeCard('GST Billing, Inventory & ERP Software', 'AUTO-ENGINE &bull; SOFTWARE', false));
+        grid.appendChild(makeCard('Online Government & Exam Form Filling Desk', 'AUTO-ENGINE &bull; FORM & DOCS', false));
+      }
+
+      if (input) {
+        input.addEventListener('input', function() {
+          const term = this.value.trim().toLowerCase();
+          let visibleCount = 0;
+          document.querySelectorAll('#productGrid .card').forEach(card => {
+            if (card.dataset.tempGen === '1') {
+              card.remove();
+              return;
+            }
+            const match = !term || card.innerText.toLowerCase().includes(term);
+            card.style.display = match ? '' : 'none';
+            if (match) visibleCount++;
+          });
+          if (term && visibleCount === 0) {
+            grid.appendChild(makeCard(this.value.trim(), 'AUTO-ENGINE &bull; ON-DEMAND GENERATION', true));
+          }
+        });
+      }
+    })();
+
+    if (window.THREE) {
+      const canvas = document.getElementById('bg3d');
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 26;
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const core = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(8.5, 1),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.18 })
+      );
+      core.position.set(10, 2, -4);
+      scene.add(core);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        core.rotation.y += 0.004;
+        core.rotation.x += 0.002;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
